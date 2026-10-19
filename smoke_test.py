@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+from io import BytesIO
 
 from server import (
+    Handler,
     MAX_STOCK_SYMBOLS,
     format_change_percent,
     parse_stock_symbols,
@@ -12,6 +14,22 @@ from server import (
     stock_row_from_payload,
     valid_port,
 )
+
+
+class FakeResponse:
+    def __init__(self):
+        self.status = None
+        self.headers = {}
+        self.wfile = BytesIO()
+
+    def send_response(self, status):
+        self.status = status
+
+    def send_header(self, name, value):
+        self.headers[name] = value
+
+    def end_headers(self):
+        pass
 
 
 def assert_argparse_error(func, value: str, expected_message: str) -> None:
@@ -72,6 +90,16 @@ def assert_validates_stock_payload() -> None:
     )
 
 
+def assert_json_response_headers() -> None:
+    response = FakeResponse()
+    Handler.send_json(response, {"status": "ok"})
+    assert response.status == 200
+    assert response.headers["Content-Type"] == "application/json; charset=utf-8"
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.wfile.getvalue() == b'{"status": "ok"}'
+
+
 def assert_formats_change_percent() -> None:
     assert format_change_percent(105, 100) == "+5.00%"
     assert format_change_percent(95, 100) == "-5.00%"
@@ -98,6 +126,7 @@ def main() -> None:
     assert_formats_change_percent()
     assert_formats_stock_row()
     assert_validates_stock_payload()
+    assert_json_response_headers()
 
     print("Smoke checks passed.")
 
