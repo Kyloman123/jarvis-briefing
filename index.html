@@ -918,6 +918,7 @@
 
   <script>
     const storageKey = "jarvis-briefing-v1";
+    const gmailTimeoutMs = 10000;
     const todayIso = () => new Date().toISOString().slice(0, 10);
     const uid = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
@@ -1366,17 +1367,17 @@
     async function fetchGmailMessages(accessToken) {
       const query = encodeURIComponent("in:inbox newer_than:14d");
       const listUrl = `https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=8&q=${query}`;
-      const listResponse = await fetch(listUrl, {
+      const listResponse = await fetchWithTimeout(listUrl, {
         headers: { Authorization: `Bearer ${accessToken}` }
-      });
+      }, gmailTimeoutMs);
       if (!listResponse.ok) throw new Error(`Gmail list failed (${listResponse.status})`);
       const messageList = await listResponse.json();
       const ids = messageList.messages || [];
       const messages = await Promise.all(ids.map(async item => {
         const url = `https://gmail.googleapis.com/gmail/v1/users/me/messages/${item.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`;
-        const response = await fetch(url, {
+        const response = await fetchWithTimeout(url, {
           headers: { Authorization: `Bearer ${accessToken}` }
-        });
+        }, gmailTimeoutMs);
         if (!response.ok) throw new Error(`Gmail message failed (${response.status})`);
         return response.json();
       }));
