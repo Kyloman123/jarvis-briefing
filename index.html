@@ -1289,6 +1289,11 @@
       const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
         return await fetch(url, { ...options, signal: controller.signal });
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)} seconds.`);
+        }
+        throw error;
       } finally {
         clearTimeout(timeout);
       }
