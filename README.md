@@ -83,6 +83,13 @@ https://YOUR_USERNAME.github.io
 
 Paste the OAuth Client ID into **Sources** in the app, then click **Connect Gmail**.
 
+## Data and Privacy
+
+- Dashboard state, including imported email summaries, is stored in the browser's local storage on the current device.
+- Gmail access tokens are kept in memory for the active page session and are not written to the repository or local server.
+- The Python server binds to `127.0.0.1`, so it is available only from the local machine by default.
+- Clear this site's browser data when using a shared computer.
+
 ## Hosted Stock Refresh Note
 
 GitHub Pages is static hosting, so it cannot run `server.py`.
