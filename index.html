@@ -970,17 +970,22 @@
     }
 
     const state = loadState();
-    state.tasks ||= [];
-    state.notes ||= [];
-    state.scratchpad ||= "";
-    state.emails ||= [];
-    state.news ||= [];
-    state.stocks ||= [];
-    state.stockSymbols ||= state.stocks.map(stock => stock.symbol).join(", ");
-    state.gmailClientId ||= "";
-    state.gmailConnected ||= false;
-    state.lastStockRefresh ||= "";
-    state.lastEmailRefresh ||= "";
+    const objectItems = value => Array.isArray(value)
+      ? value.filter(item => item && typeof item === "object" && !Array.isArray(item))
+      : [];
+    state.tasks = objectItems(state.tasks);
+    state.notes = objectItems(state.notes);
+    state.scratchpad = typeof state.scratchpad === "string" ? state.scratchpad : "";
+    state.emails = objectItems(state.emails);
+    state.news = objectItems(state.news);
+    state.stocks = objectItems(state.stocks);
+    state.stockSymbols = typeof state.stockSymbols === "string"
+      ? state.stockSymbols
+      : state.stocks.map(stock => stock.symbol).join(", ");
+    state.gmailClientId = typeof state.gmailClientId === "string" ? state.gmailClientId : "";
+    state.gmailConnected = state.gmailConnected === true;
+    state.lastStockRefresh = typeof state.lastStockRefresh === "string" ? state.lastStockRefresh : "";
+    state.lastEmailRefresh = typeof state.lastEmailRefresh === "string" ? state.lastEmailRefresh : "";
 
     const views = {
       briefing: ["Briefing", "Top emails, market movement, news, and next actions."],
